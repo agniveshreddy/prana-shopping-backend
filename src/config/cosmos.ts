@@ -7,16 +7,19 @@ dotenv.config({ path: [".env", "src/.env"], quiet: true });
 
 
 export function getProductsContainer(): Container {
-    
-    const { COSMOS_ENDPOINT, COSMOS_KEY, COSMOS_DATABASE, COSMOS_PRODUCTS_CONTAINER } = process.env;
-    if (!COSMOS_ENDPOINT || !COSMOS_KEY || !COSMOS_DATABASE || !COSMOS_PRODUCTS_CONTAINER) {
-        throw new Error("Cosmos DB configuration is incomplete");
-    }
-    try {
-        const client = new CosmosClient({ endpoint: COSMOS_ENDPOINT, key: COSMOS_KEY });
-        return client.database(COSMOS_DATABASE).container(COSMOS_PRODUCTS_CONTAINER);
-    } catch (error) {
-        console.error("Failed to initialize the Cosmos DB client or container reference.");
-        throw error;
-    }
+    const { CosmosClient } = require("@azure/cosmos");
+    const { DefaultAzureCredential } = require("@azure/identity");
+    const credential = new DefaultAzureCredential();
+
+    const client = new CosmosClient({
+        endpoint: process.env.COSMOS_ENDPOINT,
+        aadCredentials: credential
+    });
+
+    const { COSMOS_ENDPOINT, COSMOS_KEY,
+        COSMOS_DATABASE, COSMOS_PRODUCTS_CONTAINER } = process.env;
+    const database = client.database(COSMOS_DATABASE);
+    const productsContainer = database.container(COSMOS_PRODUCTS_CONTAINER);
+
+    return productsContainer;
 }
