@@ -1,25 +1,33 @@
 import { Container, CosmosClient } from "@azure/cosmos";
+import { DefaultAzureCredential } from "@azure/identity";
 import dotenv from "dotenv";
 
-// Existing environment variables take precedence, followed by .env and src/.env.
 dotenv.config({ path: [".env", "src/.env"], quiet: true });
 
+const {
+  COSMOS_ENDPOINT,
+  COSMOS_DATABASE,
+  COSMOS_PRODUCTS_CONTAINER,
+  AZURE_CLIENT_ID
+} = process.env;
 
+// Validate configuration when the application starts.
+if (!COSMOS_ENDPOINT || !COSMOS_DATABASE || !COSMOS_PRODUCTS_CONTAINER) {
+  throw new Error("Missing Cosmos DB environment variables");
+}
+
+const credential = new DefaultAzureCredential({
+  managedIdentityClientId: AZURE_CLIENT_ID
+});
+
+const client = new CosmosClient({
+  endpoint: COSMOS_ENDPOINT,
+  aadCredentials: credential
+});
+
+const database = client.database(COSMOS_DATABASE);
+const productsContainer = database.container(COSMOS_PRODUCTS_CONTAINER);
 
 export function getProductsContainer(): Container {
-    const { CosmosClient } = require("@azure/cosmos");
-    const { DefaultAzureCredential } = require("@azure/identity");
-    const credential = new DefaultAzureCredential();
-
-    const client = new CosmosClient({
-        endpoint: process.env.COSMOS_ENDPOINT,
-        aadCredentials: credential
-    });
-
-    const { COSMOS_ENDPOINT, COSMOS_KEY,
-        COSMOS_DATABASE, COSMOS_PRODUCTS_CONTAINER } = process.env;
-    const database = client.database(COSMOS_DATABASE);
-    const productsContainer = database.container(COSMOS_PRODUCTS_CONTAINER);
-
-    return productsContainer;
+  return productsContainer;
 }
