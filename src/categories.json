@@ -1,0 +1,12 @@
+[
+  { "categoryId": "CAT-1001", "name": "Electronics" },
+  { "categoryId": "CAT-1002", "name": "Computers" },
+  { "categoryId": "CAT-1003", "name": "Home" },
+  { "categoryId": "CAT-1004", "name": "Kitchen" },
+  { "categoryId": "CAT-1005", "name": "Clothing" },
+  { "categoryId": "CAT-1006", "name": "Accessories" },
+  { "categoryId": "CAT-1007", "name": "Sports" },
+  { "categoryId": "CAT-1008", "name": "Outdoors" },
+  { "categoryId": "CAT-1009", "name": "Office" },
+  { "categoryId": "CAT-1010", "name": "Toys" }
+]
